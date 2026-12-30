@@ -1,0 +1,525 @@
+/* Documents: the page, the chat tab, the sheets and the drop zone. Colours, radii and spacing are
+   core's tokens. */
+.docs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.dhead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.dhead h1 {
+  margin: 0;
+  font-size: var(--t-xl);
+  line-height: var(--lh-xl);
+}
+.dfilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+}
+.dfilters .dsearch {
+  flex: 1 1 200px;
+  max-width: 320px;
+  min-width: 0;
+}
+.dfilters .dfacet {
+  flex: 0 1 160px;
+  min-width: 0;
+}
+/* wide: the folded filters stand in the row; the button is for a phone */
+.dfilters-rest {
+  display: contents;
+}
+.dfold {
+  display: none;
+  gap: var(--s1);
+  align-items: center;
+}
+.dfold.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.dfold-mark {
+  min-width: 1.4em;
+  padding: 0 var(--s1);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--t-sm);
+  text-align: center;
+}
+.ddate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.ddate input {
+  width: 140px;
+}
+.docs select,
+.dform select,
+.ddate input,
+.dform input[type='date'] {
+  min-height: var(--hit);
+  padding: 0 var(--s2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.dnote {
+  margin: 0;
+  font-size: var(--t-sm);
+}
+.dstale {
+  color: var(--w-limited);
+}
+.derr {
+  color: var(--danger);
+}
+.dwarn {
+  color: var(--w-limited);
+  font-weight: 600;
+}
+.dstate p {
+  margin: 0 0 var(--s2);
+}
+.dstate:empty {
+  display: none;
+}
+.dempty {
+  padding: var(--s6) var(--s4);
+  text-align: center;
+  color: var(--muted);
+}
+.dretry,
+.dmore-page,
+.dmore-text {
+  align-self: flex-start;
+}
+.dmore-page {
+  align-self: center;
+  flex: none;
+}
+
+/* The grid, and the list */
+.dgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--s3);
+  align-items: stretch;
+}
+.dgrid.list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+}
+.dc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.dc.sel {
+  border-color: var(--accent);
+}
+.dc:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.dthumb {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.dglyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: var(--muted);
+}
+.dmeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dmeta small {
+  color: var(--muted);
+}
+.dtitle {
+  overflow-wrap: anywhere;
+}
+.dtags,
+.dag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.dtag {
+  font-style: normal;
+  font-size: var(--t-xs);
+  line-height: var(--lh-xs);
+  padding: 1px 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-full);
+  overflow-wrap: anywhere;
+}
+/* the tag's colour as a dot, so that the text keeps the theme's contrast */
+.dtag.dcoloured::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: var(--r-full);
+  background: var(--tag);
+}
+.dtag.link {
+  max-width: 100%;
+  overflow: hidden;
+  border-color: var(--accent);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.btn.quiet.dcompose {
+  color: var(--text);
+}
+.dc .dmore {
+  position: absolute;
+  top: var(--s1);
+  right: var(--s1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.dgrid.list .dc {
+  flex-direction: row;
+  align-items: center;
+}
+.dgrid.list .dthumb {
+  flex: none;
+  width: 48px;
+  height: 64px;
+}
+.dgrid.list .dglyph {
+  font-size: 1.5rem;
+}
+.dgrid.list .dc .dmore {
+  position: static;
+  flex: none;
+}
+
+/* The chat tab */
+.dtab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.dtab h3 {
+  margin: 0;
+  font-size: var(--t-md);
+}
+.dtab p {
+  margin: 0;
+}
+.dtab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.drows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drow {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--border);
+}
+.dname,
+.dpick-row {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--hit);
+  padding: var(--s1) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+button.dname,
+.dpick-row {
+  cursor: pointer;
+}
+.dname small,
+.dpick-row small {
+  color: var(--muted);
+}
+.dsend-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-top: var(--s2);
+}
+.dpathform {
+  display: flex;
+  gap: var(--s2);
+}
+.dpathform input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--hit);
+}
+
+/* Sheets */
+.dform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.dform p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dform textarea,
+.dform input[type='text'],
+.dform input[type='search'] {
+  width: 100%;
+  min-height: var(--hit);
+  box-sizing: border-box;
+}
+.dform textarea {
+  padding: var(--s2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.dform .field > span:first-child {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.dactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.dpick {
+  display: flex;
+  flex-direction: column;
+  max-height: 50vh;
+  overflow: auto;
+}
+.dpick-row {
+  flex: none;
+  padding: var(--s1) var(--s2);
+  border-bottom: 1px solid var(--border);
+}
+.dpick-row:hover {
+  background: var(--surface-2);
+}
+.dchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding-right: 0;
+}
+.dchip .btn {
+  min-width: var(--hit);
+}
+.dform .dtags:not(:empty) {
+  margin-bottom: var(--s2);
+}
+.dpreview-title {
+  margin: 0;
+  font-size: var(--t-lg);
+  overflow-wrap: anywhere;
+}
+.dpreview-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  align-items: flex-start;
+}
+.dpreview-img {
+  width: 120px;
+  height: 160px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.dfacts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s1) var(--s3);
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dfacts dt {
+  color: var(--muted);
+}
+.dfacts dd {
+  margin: 0;
+}
+.dtext {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--t-sm);
+  font-family: var(--font-mono);
+}
+
+/* The zone that takes a dragged file of an agent */
+.dc-float {
+  display: none;
+  position: fixed;
+  right: var(--s4);
+  bottom: var(--s4);
+  z-index: var(--z-drag);
+  padding: var(--s5);
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+body[data-documents-upload][data-dragging='agent-file'] .dc-float {
+  display: block;
+}
+.drop-over[data-dc-zone] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The agents that can take a dragged document */
+.dc-give {
+  display: none;
+  position: fixed;
+  right: var(--s4);
+  bottom: var(--s4);
+  left: var(--s4);
+  z-index: var(--z-drag);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  max-height: 40vh;
+  overflow: auto;
+  padding: var(--s3);
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+body[data-dragging='doc'] .dc-give {
+  display: flex;
+}
+.dc-give-label {
+  font-weight: 600;
+}
+.dc-target {
+  max-width: 260px;
+  padding: var(--s2) var(--s3);
+  overflow: hidden;
+  border: 1px solid var(--border-control);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dc-target.drop-over {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent);
+}
+
+@media (max-width: 719px) {
+  .docs {
+    padding: var(--s3);
+  }
+  /* search, Filters and reload in one row; the rest folds behind Filters, two a row */
+  .dfilters .dsearch {
+    flex: 1 1 120px;
+    max-width: none;
+  }
+  .dfold {
+    display: inline-flex;
+    min-height: var(--hit);
+  }
+  .dfilters-rest {
+    display: none;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    width: 100%;
+  }
+  .dfilters-rest.dopen {
+    display: flex;
+  }
+  .dfilters .dfacet,
+  .dfilters .dlinked {
+    flex: 1 1 40%;
+  }
+  .ddate {
+    flex: 1 1 40%;
+    flex-direction: column;
+    align-items: stretch;
+    order: 1;
+    min-width: 0;
+  }
+  .ddate input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .dactions .btn {
+    flex: 1 1 auto;
+    min-height: var(--hit);
+  }
+}

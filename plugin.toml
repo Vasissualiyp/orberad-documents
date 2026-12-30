@@ -1,0 +1,32 @@
+manifest = 1
+id = "documents"
+name = "Documents"
+version = "0.1.0"
+description = "Find documents of your archive, give them to agents, and file what agents made."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.13,<2"
+
+[optional]
+command-bridge = ">=0.1,<1"
+planner = ">=0.1,<1"
+
+[python]
+dependencies = []
+
+[system]
+commands = []
+services = [{ name = "a document archive", reason = "the documents come from it, through your assistant or a source plugin", setting = "source" }]
+
+[uses]
+network = []
+files = [
+  "the folders of your agents: files given to them, files you file from them",
+  "the folders you list in out_dirs",
+]
+programs = ["your assistant, through the command-bridge plugin"]
+
+[entry]
+python = "actl_documents:contributor"
+node = "actl_documents.node:contributor"
