@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.store import JsonStore
 
-from actl_documents import links as module
-from actl_documents.links import Links
-from actl_documents.model import DocError
+from orberad_documents import links as module
+from orberad_documents.links import Links
+from orberad_documents.model import DocError
 
 A, B = "box1/fake-0a1b2c3d4e5f", "box1/fake-ffffffffffff"
 

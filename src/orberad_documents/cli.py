@@ -1,4 +1,4 @@
-"""The command `actl documents`. Core refuses all of it inside an agent."""
+"""The command `orberad documents`. Core refuses all of it inside an agent."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import re
 import sys
 from typing import Any, TextIO
 
-from agentctl_core.agents import rails
-from agentctl_core.model.codec import to_dict
+from orberad.agents import rails
+from orberad.model.codec import to_dict
 
 from . import actions, runtime
 from .model import DocError, plain, query_from
@@ -102,7 +102,7 @@ def _fail(args: argparse.Namespace, message: str, code: str, status: int) -> int
     if getattr(args, "json", False):
         print(json.dumps({"error": message, "code": code}), file=sys.stderr)
     else:
-        print(f"actl documents: {message}", file=sys.stderr)
+        print(f"orberad documents: {message}", file=sys.stderr)
     return status
 
 

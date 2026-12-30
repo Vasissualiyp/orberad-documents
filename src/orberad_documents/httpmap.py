@@ -6,7 +6,7 @@ import functools
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from agentctl_core.web.http import HttpError
+from orberad.web.http import HttpError
 
 from .model import DocError
 

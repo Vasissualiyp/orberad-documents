@@ -30,8 +30,8 @@ def _put(path: Path, body: bytes) -> Path:
 
 def record(paths, ref: str, cwd: Path | str) -> None:
     """A record of an agent of this machine, as core keeps one."""
-    from agentctl_core.model.agent import Agent
-    from agentctl_core.model.records import RecordStore
+    from orberad.model.agent import Agent
+    from orberad.model.records import RecordStore
 
     host, key = ref.split("/")
     store = RecordStore(paths, host=host)
@@ -40,4 +40,4 @@ def record(paths, ref: str, cwd: Path | str) -> None:
 
 # a made-up key header, composed so that the repository holds no text that looks like a key
 KEY_HEADER = b" ".join([b"-----BEGIN", b"OPENSSH", b"PRIVATE", b"KEY-----"])
-UPLOAD = ".actl/uploads/20300101-120000-abcdef/document-101.txt"
+UPLOAD = ".orberad/uploads/20300101-120000-abcdef/document-101.txt"

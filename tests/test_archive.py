@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from actl_documents import archive as module
-from actl_documents.model import DocError, Query
-from actl_documents.testing import data
+from orberad_documents import archive as module
+from orberad_documents.model import DocError, Query
+from orberad_documents.testing import data
 
 A = "box1/fake-0a1b2c3d4e5f"
 MB = 1024 * 1024
@@ -64,7 +64,7 @@ def test_linked_lists_newest_links_only(world):
 
 
 def test_a_source_cannot_widen_an_id_filter(world, monkeypatch):
-    from actl_documents.testing import fake_docs
+    from orberad_documents.testing import fake_docs
 
     monkeypatch.setattr(fake_docs, "_matches", lambda doc, params: True)
     got = world.archive.list(Query(ids=("101",)))
@@ -73,7 +73,7 @@ def test_a_source_cannot_widen_an_id_filter(world, monkeypatch):
 
 def test_show_and_a_source_that_answers_another_document(world, monkeypatch):
     assert world.archive.show("101")["doc"]["content_len"] == 2000
-    from actl_documents.testing import fake_docs
+    from orberad_documents.testing import fake_docs
 
     monkeypatch.setattr(fake_docs, "_find", lambda params, store: data.DOCS[1])
     world.client.invalidate()

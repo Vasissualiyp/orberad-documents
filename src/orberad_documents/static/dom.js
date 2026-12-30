@@ -1,6 +1,6 @@
 // A small element builder. Text only ever becomes text nodes: titles, tags and names come from
 // scanned documents of other people.
-const PREFIX = 'actl.documents.';
+const PREFIX = 'orberad.documents.';
 
 const usable = (kid) => kid !== null && kid !== undefined && kid !== false && kid !== '';
 
@@ -34,7 +34,7 @@ export function debounce(fn, ms) {
   return out;
 }
 export const isPhone = () => matchMedia('(max-width: 719px)').matches;
-/** A choice kept on this device (localStorage actl.documents.*). */
+/** A choice kept on this device (localStorage orberad.documents.*). */
 export function load(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(PREFIX + key)) ?? fallback;

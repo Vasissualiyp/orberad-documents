@@ -5,7 +5,7 @@ A plugin that uses these declares `documents = ">=0.1,<1"` under `[requires]` in
 ## Another source of documents: `documents.sources`
 
 A source is a provider of documents: an object with an `id` (`[a-z][a-z0-9-]{0,39}`), a `label`
-and the methods of `actl_documents.sources.DocumentSource`.
+and the methods of `orberad_documents.sources.DocumentSource`.
 
 ```python
 api.points.contribute("documents.sources", MySource())

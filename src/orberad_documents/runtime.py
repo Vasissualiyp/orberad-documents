@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel import config
-from agentctl_core.kernel.types import Event
+from orberad.kernel import config
+from orberad.kernel.types import Event
 
 from . import sources
 from .archive import Archive

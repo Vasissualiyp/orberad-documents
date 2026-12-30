@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.kernel.errors import Refused
+from orberad.kernel.errors import Refused
 
-from actl_documents import web
-from actl_documents.testing import data
 from helpers import record
+from orberad_documents import web
+from orberad_documents.testing import data
 from web_server import BASE, REFS, Api
 
 TARGET = REFS["unseen"]
@@ -109,7 +109,7 @@ def test_agents_that_cannot_take_files(api, who, text):
 
 
 def test_too_large(monkeypatch):
-    monkeypatch.setenv("ACTL_HOST_NAME", "box1")
+    monkeypatch.setenv("ORBERAD_HOST_NAME", "box1")
     server = Api({"source": "bridge", "attach_max_mb": 1})
     try:
         body = {"agent": TARGET, "confirm": True, "with_file": True}
@@ -143,7 +143,7 @@ def test_the_rates():
 
 
 def test_without_a_source(monkeypatch):
-    monkeypatch.setenv("ACTL_HOST_NAME", "box1")
+    monkeypatch.setenv("ORBERAD_HOST_NAME", "box1")
     server = Api({})
     try:
         nothing = {"source": None, "why": "no document source is set"}

@@ -17,7 +17,7 @@ import zipfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from agentctl_core.model.ids import valid_key
+from orberad.model.ids import valid_key
 
 REFUSALS = (
     "only files inside the agent's folder can be sent",
@@ -28,7 +28,7 @@ REFUSALS = (
     "file not found",
 )
 R_OUTSIDE, R_NOTREG, R_BIG, R_TYPE, R_SECRET, R_MISSING = REFUSALS
-ALLOWED_DOT_DIRS = (".actl",)
+ALLOWED_DOT_DIRS = (".orberad",)
 SECRET_NAMES = (
     "*.key", "*.pem", "id_*", "*secret*", "*.age", "token*.json", ".netrc", "*.kdbx", ".env*",
     ".git-credentials", ".npmrc", ".pypirc", ".pgpass", ".htpasswd", "credentials*", "*_history",
@@ -145,7 +145,7 @@ def _hidden_below_home(root: str, home: str) -> bool:
     if not _below(root, home):
         return False
     parts = os.path.relpath(root, home).split(os.sep)
-    # as below a root: .actl only when uploads or outbox follow it (core keeps private
+    # as below a root: .orberad only when uploads or outbox follow it (core keeps private
     # things such as handoff packages in its other folders)
     for index, part in enumerate(parts):
         if part.startswith(".") and (
@@ -165,8 +165,8 @@ def _derived(subject: Subject) -> list[tuple[str, str | None, bool]]:
         if top:
             found.append((top, None, False))
         for name in ("uploads", "outbox"):
-            pinned = os.path.join(os.path.realpath(subject.cwd), ".actl", name)
-            found.append((os.path.join(subject.cwd, ".actl", name), pinned, False))
+            pinned = os.path.join(os.path.realpath(subject.cwd), ".orberad", name)
+            found.append((os.path.join(subject.cwd, ".orberad", name), pinned, False))
     if os.path.isabs(subject.state_dir) and valid_key(subject.key):
         # Core's own upload folder for this agent. It usually lies under ~/.local, so it is
         # exempt from the hidden-folder rule, but only as itself and not as a link elsewhere.
@@ -193,11 +193,11 @@ def allowed_roots(subject: Subject, out_dirs: Sequence[str]) -> list[str]:
 
 
 def _check_dot_dirs(folders: list[str]) -> None:
-    """Below a root, the only hidden folders are .actl/uploads and .actl/outbox."""
+    """Below a root, the only hidden folders are .orberad/uploads and .orberad/outbox."""
     for index, part in enumerate(folders):
         if not part.startswith("."):
             continue
-        if part != ".actl" or folders[index + 1 : index + 2] not in (["uploads"], ["outbox"]):
+        if part != ".orberad" or folders[index + 1 : index + 2] not in (["uploads"], ["outbox"]):
             raise Refused(R_OUTSIDE)
 
 

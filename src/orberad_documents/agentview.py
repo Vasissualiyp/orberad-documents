@@ -10,7 +10,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from agentctl_core.kernel import redact
+from orberad.kernel import redact
 
 from .archive import TEXT_PAGE, Archive
 from .model import DocError, DocRow, Query, doc_id, parse_ref, plain, token
@@ -22,7 +22,7 @@ DATA_NOTE = (
 )
 WITHHELD = (
     "no document is available to you under this reference; "
-    "ask the person to give it to you in agentctl"
+    "ask the person to give it to you in Orberad"
 )
 NO_SOURCE = "no document source on this machine"
 TEXT_DEFAULT, TEXT_MIN, TEXT_MAX = 12_000, 500, 60_000

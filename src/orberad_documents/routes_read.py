@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.model.codec import to_dict
-from agentctl_core.web.http import HttpError, Response
+from orberad.model.codec import to_dict
+from orberad.web.http import HttpError, Response
 
 from . import actions, runtime
 from .httpmap import guard, no_source

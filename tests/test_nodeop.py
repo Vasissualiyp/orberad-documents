@@ -6,12 +6,12 @@ import base64
 import hashlib
 
 import pytest
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
 
-from actl_documents import nodeop, sendpolicy
-from actl_documents.settings import Settings
 from helpers import record
+from orberad_documents import nodeop, sendpolicy
+from orberad_documents.settings import Settings
 
 REF = "box1/fake-0a1b2c3d4e5f"
 PERSON = {"surface": "web", "human": True, "agent": None, "role": "owner"}

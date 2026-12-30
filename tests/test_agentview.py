@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from actl_documents import agentview
-from actl_documents.testing import data
+from orberad_documents import agentview
+from orberad_documents.testing import data
 
 A, B = "box1/fake-0a1b2c3d4e5f", "box1/fake-ffffffffffff"
 NARROW = {"agent_tools": False}
@@ -20,7 +20,7 @@ def read(world, args, caller=A, settings=NARROW):
 
 @pytest.fixture
 def given(world):
-    world.links.add(A, "bridge", "101", by="web", files=[".actl/uploads/x/101.txt"])
+    world.links.add(A, "bridge", "101", by="web", files=[".orberad/uploads/x/101.txt"])
     world.links.add(A, "bridge", "107", by="web")
     return world
 
@@ -47,7 +47,7 @@ def test_one_constant_refusal_and_no_call(given, caller, args):
 def test_a_given_document(given):
     got = read(given, {"ref": "@doc:101", "max_chars": 500})
     assert got["doc"]["title"] == "Cleaning agreement"
-    assert got["files"] == [".actl/uploads/x/101.txt"]
+    assert got["files"] == [".orberad/uploads/x/101.txt"]
     assert got["offset"] == 0 and got["total"] == 2000 and got["more"] is True
     assert got["text"] == agentview.fence(data.TEXTS["101"][:500])
     last = read(given, {"ref": 101, "offset": 1900, "max_chars": 500})

@@ -1,4 +1,5 @@
-"""What `actl mcp` and `actl node call` load: the node operation, the source and the fleet tool.
+"""What `orberad mcp` and `orberad node call` load: the node operation, the source and the fleet
+tool.
 
 Core loads the node entry instead of the main one in both, so the fleet tool has to be here."""
 
@@ -6,12 +7,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel.contrib import NodeOp
+from orberad.kernel.contrib import NodeOp
 
 
 def contribute_node(api: Any, rt: Any) -> None:
     """What every process of the plugin has: settings, the node operation and the fleet tool."""
-    from agentctl_core.hosts import inventory
+    from orberad.hosts import inventory
 
     from . import mcptool, nodeop, settings
 

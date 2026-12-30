@@ -14,7 +14,7 @@ from typing import Any
 from . import data
 
 try:  # the bridge plugin ships the error its fake program understands
-    from actl_command_bridge.testing import FakeError
+    from orberad_command_bridge.testing import FakeError
 except ImportError:  # until it does
     from .standin import FakeError
 
@@ -34,7 +34,7 @@ _FULL_ONLY = ("content_len", "notes_n", "custom_fields", "has_archive")
 def handle(
     verb: str, request: dict, upload: bytes | None = None, state: Path | None = None
 ) -> dict | tuple[dict, bytes]:
-    """One call of `docs.<verb>`. `state` defaults to ACTL_FAKE_BRIDGE_STATE."""
+    """One call of `docs.<verb>`. `state` defaults to ORBERAD_FAKE_BRIDGE_STATE."""
     params = request.get("params") or {}
     store = _Store(state)
     if verb == "list":
@@ -64,7 +64,7 @@ def handle(
 
 class _Store:
     def __init__(self, state: Path | None) -> None:
-        root = state or os.environ.get("ACTL_FAKE_BRIDGE_STATE")
+        root = state or os.environ.get("ORBERAD_FAKE_BRIDGE_STATE")
         self.path = Path(root) / "docs.json" if root else None
 
     def read(self) -> dict[str, Any]:

@@ -7,12 +7,12 @@ import json
 from pathlib import Path
 
 import pytest
-from agentctl_core.agents import records
-from agentctl_core.testing import plugins, web
+from orberad.agents import records
+from orberad.testing import plugins, web
 
-from actl_documents import agentview, sendpolicy
-from actl_documents.testing import data
-from process_helpers import Mcp, actl, wait_for
+from orberad_documents import agentview, sendpolicy
+from orberad_documents.testing import data
+from process_helpers import Mcp, orberad, wait_for
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "/api/x/documents/"
@@ -21,12 +21,12 @@ BASE = "/api/x/documents/"
 @pytest.fixture
 def server(bridge_tree, real_tmux_bin, request, tmp_path, monkeypatch):
     fake = request.getfixturevalue("fake_bridge")  # there only with the bridge
-    fake.area("docs", "actl_documents.testing.fake_docs")
-    home = plugins.home_with([ROOT, bridge_tree], tmp_path / "actl-server")
+    fake.area("docs", "orberad_documents.testing.fake_docs")
+    home = plugins.home_with([ROOT, bridge_tree], tmp_path / "orberad-server")
     (home / "config" / "config.toml").write_text('[plugins.documents]\nsource = "bridge"\n')
     fake.write_config(home)
-    env = {"ACTL_HOME": str(home)}
-    monkeypatch.setenv("ACTL_HOME", str(home))
+    env = {"ORBERAD_HOME": str(home)}
+    monkeypatch.setenv("ORBERAD_HOME", str(home))
     with web.ServerProcess(env=env) as running:
         running.http = web.pair(running.url, running.pair_link)
         running.env, running.home, running.fake = env, home, fake
@@ -39,7 +39,7 @@ def server(bridge_tree, real_tmux_bin, request, tmp_path, monkeypatch):
 def _start(server, work: Path) -> str:
     """An agent of kind fake in `work`; returns its ref."""
     before = _refs(server)
-    done = actl(server.env, "new", "-k", "fake", "-C", str(work), "hello")
+    done = orberad(server.env, "new", "-k", "fake", "-C", str(work), "hello")
     assert done.returncode == 0, done.stderr
     return wait_for(lambda: next(iter(_refs(server) - before), None))
 
@@ -159,7 +159,7 @@ def test_documents_on_a_real_server(server, tmp_path):
         assert private not in written, private
 
     # the command line is closed to an agent
-    inside = actl({**server.env, "ACTL_AGENT": mine.split("/")[1]}, "documents", "ls")
+    inside = orberad({**server.env, "ORBERAD_AGENT": mine.split("/")[1]}, "documents", "ls")
     assert inside.returncode == 3 and "Cleaning agreement" not in inside.stdout
 
 

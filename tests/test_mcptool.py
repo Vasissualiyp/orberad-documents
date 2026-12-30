@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from actl_documents import agentview, mcptool
-from actl_documents.sentlink import Typed
+from orberad_documents import agentview, mcptool
+from orberad_documents.sentlink import Typed
 
 A = "box1/fake-0a1b2c3d4e5f"
 

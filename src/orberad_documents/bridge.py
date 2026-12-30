@@ -9,7 +9,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.model.codec import to_dict
+from orberad.model.codec import to_dict
 
 from .model import (
     DocError,

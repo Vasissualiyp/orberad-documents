@@ -1,5 +1,5 @@
 """With the planner installed: documents are a kind of item there, with a "Docs" tab in its page.
-The planner is found by `ACTL_PLANNER` or beside this clone; without it these tests skip."""
+The planner is found by `ORBERAD_PLANNER` or beside this clone; without it these tests skip."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ from support import ROOT, SOURCE, Server, serve
 DEMO = "g-demo-project"
 
 
-# read now: core's test plugin takes ACTL_* out of the environment before a test runs
-_NAMED = os.environ.get("ACTL_PLANNER")
+# read now: core's test plugin takes ORBERAD_* out of the environment before a test runs
+_NAMED = os.environ.get("ORBERAD_PLANNER")
 
 
 def _planner() -> Path | None:
-    named = _NAMED or ROOT.parent / "actl-planner"
+    named = _NAMED or ROOT.parent / "orberad-planner"
     path = Path(named).expanduser().resolve()
     return path if (path / "plugin.toml").is_file() else None
 
@@ -31,10 +31,10 @@ def both(tmp_path, monkeypatch):
     planner = _planner()
     if planner is None:
         pytest.skip(
-            "This test needs the planner plugin: clone actl-planner beside this clone, "
-            "or set ACTL_PLANNER."
+            "This test needs the planner plugin: clone orberad-planner beside this clone, "
+            "or set ORBERAD_PLANNER."
         )
-    monkeypatch.setenv("ACTL_HOME", str(tmp_path / "server"))
+    monkeypatch.setenv("ORBERAD_HOME", str(tmp_path / "server"))
     running, work, home = serve(tmp_path, SOURCE, trees=(planner, ROOT))
     with running:
         yield Server(running, work, home)
@@ -68,7 +68,7 @@ def test_docs_tab_and_a_pinned_document(both, size, theme):
 
 def _graph(page, server):
     """The Agents page as the graph, at the zoom where pinned items are pills with words."""
-    page.evaluate("localStorage.setItem('actl.view', JSON.stringify('graph'))")
+    page.evaluate("localStorage.setItem('orberad.view', JSON.stringify('graph'))")
     page.goto(server.url.rstrip("/") + "/app/agents")
     disc = page.locator(f'.graph-svg .gc[data-gid="{DEMO}"] .disc')
     expect(disc).to_be_visible()
@@ -76,7 +76,7 @@ def _graph(page, server):
     page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     page.mouse.wheel(0, -1)
     page.wait_for_timeout(100)
-    k = page.evaluate("JSON.parse(localStorage.getItem('actl.graph.view') || 'null')?.k || 1")
+    k = page.evaluate("JSON.parse(localStorage.getItem('orberad.graph.view') || 'null')?.k || 1")
     page.mouse.wheel(0, -math.log(1.0 / k) / 0.0015)
     page.wait_for_timeout(600)
 

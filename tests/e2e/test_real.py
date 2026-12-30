@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import pytest
 import ui
-from agentctl_core.agents import records
-from agentctl_core.testing import plugins, web
+from orberad.agents import records
+from orberad.testing import plugins, web
 from playwright.sync_api import expect
 from support import ROOT, SOURCE
 
-from actl_documents.testing import data
-from process_helpers import actl, wait_for
+from orberad_documents.testing import data
+from process_helpers import orberad, wait_for
 
 
 class Real:
@@ -29,12 +29,12 @@ class Real:
 @pytest.fixture
 def real(bridge_tree, real_tmux_bin, request, tmp_path, monkeypatch):
     fake = request.getfixturevalue("fake_bridge")  # there only with the bridge
-    fake.area("docs", "actl_documents.testing.fake_docs")
-    home = plugins.home_with([ROOT, bridge_tree], tmp_path / "actl-real")
+    fake.area("docs", "orberad_documents.testing.fake_docs")
+    home = plugins.home_with([ROOT, bridge_tree], tmp_path / "orberad-real")
     (home / "config" / "config.toml").write_text(SOURCE)
     fake.write_config(home)
-    env = {"ACTL_HOME": str(home)}
-    monkeypatch.setenv("ACTL_HOME", str(home))
+    env = {"ORBERAD_HOME": str(home)}
+    monkeypatch.setenv("ORBERAD_HOME", str(home))
     with web.ServerProcess(env=env) as running:
         try:
             server = Real(running)
@@ -48,7 +48,7 @@ def test_give_and_file_on_a_real_server(real, tmp_path):
     work = tmp_path / "work"
     work.mkdir()
     (work / "report.pdf").write_bytes(data.pdf_bytes(2))
-    done = actl(real.env, "new", "-k", "fake", "-C", str(work), "hello")
+    done = orberad(real.env, "new", "-k", "fake", "-C", str(work), "hello")
     assert done.returncode == 0, done.stderr
     ref = wait_for(lambda: next(iter(real.refs()), None))
 
@@ -73,5 +73,5 @@ def test_give_and_file_on_a_real_server(real, tmp_path):
         page.get_by_test_id("dtab-check").click()
         page.get_by_test_id("dsend-ok").click()
         expect(page.get_by_test_id("dsend-progress")).to_have_text("Filed as #113")
-    [attached] = work.glob(".actl/uploads/*/document-101.txt")
+    [attached] = work.glob(".orberad/uploads/*/document-101.txt")
     assert attached.read_text().startswith("Document 101 from your archive")

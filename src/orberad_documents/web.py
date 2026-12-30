@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentctl_core.kernel.contrib import CardField, Policy, RateCategory, Route, SseEvent
-from agentctl_core.kernel.lazy import lazy
+from orberad.kernel.contrib import CardField, Policy, RateCategory, Route, SseEvent
+from orberad.kernel.lazy import lazy
 
 _BASE = "/api/x/documents/"
 _RATES = (
@@ -72,7 +72,7 @@ def contribute(api: Any, rt: Any) -> None:
     for name, per_minute in _RATES:
         api.points.contribute("core.rate_limits", RateCategory(name, per_minute))
     for method, path, target, policy in ROUTES:
-        handler = lazy(f"actl_documents.{target}")
+        handler = lazy(f"orberad_documents.{target}")
         api.points.contribute("core.routes", Route(method, _BASE + path, handler, policy))
     api.points.contribute(
         "core.sse_events",

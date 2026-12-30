@@ -7,11 +7,11 @@ import types
 from dataclasses import dataclass
 from typing import Any
 
-from actl_documents import plannerkind
+from orberad_documents import plannerkind
 
 
 def test_without_the_planner(world, monkeypatch):
-    monkeypatch.setitem(sys.modules, "actl_planner", None)
+    monkeypatch.setitem(sys.modules, "orberad_planner", None)
     assert plannerkind.item_kind(world.archive) is None
 
 
@@ -29,11 +29,11 @@ class ItemKind:
 
 
 def test_with_the_planner(world, monkeypatch):
-    for name in ("actl_planner", "actl_planner.links"):
+    for name in ("orberad_planner", "orberad_planner.links"):
         monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
-    kinds = types.ModuleType("actl_planner.links.kinds")
+    kinds = types.ModuleType("orberad_planner.links.kinds")
     kinds.ItemKind = ItemKind
-    monkeypatch.setitem(sys.modules, "actl_planner.links.kinds", kinds)
+    monkeypatch.setitem(sys.modules, "orberad_planner.links.kinds", kinds)
     kind = plannerkind.item_kind(world.archive)
     assert (kind.kind, kind.token, kind.prompt) == ("doc", "@doc:", None)
     assert kind.source_id() == "bridge"

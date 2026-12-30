@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from actl_documents.settings import SCHEMA, Settings
+from orberad_documents.settings import SCHEMA, Settings
 
 WEB = {"thumb_cache_mb"}
 
@@ -47,7 +47,7 @@ def test_every_setting_but_the_cache_is_file_only():
 
 def test_bad_values_use_the_default_and_are_logged_once_without_the_value(caplog):
     files = {"source": "Not An Id!", "agent_tools": "yes", "send_max_mb": 10_000, "out_dirs": "x"}
-    found = settings(files=files, log=logging.getLogger("actl.test"))
+    found = settings(files=files, log=logging.getLogger("orberad.test"))
     with caplog.at_level(logging.WARNING):
         assert found.values()["agent_tools"] is False
         assert found.get("source") == "" and found.get("send_max_mb") == 50

@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from agentctl_core.testing.web import InProcessServer
-from agentctl_core.web.fixture import FixtureBackend, agent_refs
+from orberad.testing.web import InProcessServer
+from orberad.web.fixture import FixtureBackend, agent_refs
 
-from actl_documents import contributor, runtime
-from actl_documents.testing.standin import StandinBridge
+from orberad_documents import contributor, runtime
+from orberad_documents.testing.standin import StandinBridge
 
 BASE = "/api/x/documents/"
 REFS = agent_refs()

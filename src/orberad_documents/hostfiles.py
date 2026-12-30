@@ -11,8 +11,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.errors import ActlError
-from agentctl_core.model.codec import to_dict
+from orberad.kernel.errors import OrberadError
+from orberad.model.codec import to_dict
 
 from . import nodeop, sendpolicy
 from .model import DocError, plain
@@ -35,7 +35,7 @@ def refuse_card(card: Any) -> None:
         raise DocError("refused", _OFFLINE)
 
 
-def _policy(error: ActlError) -> DocError:
+def _policy(error: OrberadError) -> DocError:
     text = str(error)
     if text in sendpolicy.REFUSALS:
         return DocError("refused", text)
@@ -76,14 +76,14 @@ class AgentFiles:
     def _subject(self, card: Any) -> sendpolicy.Subject:
         try:
             return nodeop.subject(self._paths, self._own, card.ref)
-        except ActlError:  # a card without a record on this machine
+        except OrberadError:  # a card without a record on this machine
             raise DocError("not_found", "no such agent") from None
 
     def _remote(self, card: Any, payload: dict, actor: Any, timeout: float) -> dict:
         sent = {**payload, "ref": card.ref, "actor": to_dict(actor)}
         try:
             return self._call(card.host, nodeop.OP, sent, timeout)
-        except ActlError as error:
+        except OrberadError as error:
             code = getattr(error, "code", "")
             if code == "host_down":
                 raise DocError("refused", _OFFLINE) from None
@@ -133,7 +133,7 @@ class AgentFiles:
     def _pull_local(self, card: Any, path: str, out: Any) -> dict:
         try:
             fd, info = nodeop.open_file(self._subject(card), path, self._settings)
-        except ActlError as error:
+        except OrberadError as error:
             raise _policy(error) from None
         digest, offset = hashlib.sha256(), 0
         try:

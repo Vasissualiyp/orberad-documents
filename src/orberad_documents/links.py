@@ -5,9 +5,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from agentctl_core.kernel.clock import Clock, iso
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.model.ids import parse_ref, valid_host, valid_key
+from orberad.kernel.clock import Clock, iso
+from orberad.kernel.store import JsonStore
+from orberad.model.ids import parse_ref, valid_host, valid_key
 
 from .model import DocError, doc_id
 

@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from actl_documents import model, sources
-from actl_documents.bridge import BridgeSource, map_error
-from actl_documents.testing import data
-from actl_documents.testing.standin import Error
+from orberad_documents import model, sources
+from orberad_documents.bridge import BridgeSource, map_error
+from orberad_documents.testing import data
+from orberad_documents.testing.standin import Error
 
 
 @pytest.fixture

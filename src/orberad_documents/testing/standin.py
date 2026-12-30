@@ -2,7 +2,7 @@
 
 For use until the bridge plugin ships its testing helpers. Freshness is not emulated: every call
 reaches the fake, and a failed call with a `ttl` serves the last good answer as stale.
-ACTL_CONTRIB entry: `actl_documents.testing.standin:STANDIN`.
+ORBERAD_CONTRIB entry: `orberad_documents.testing.standin:STANDIN`.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-STATE_ENV = "ACTL_DOCUMENTS_STANDIN_STATE"
+STATE_ENV = "ORBERAD_DOCUMENTS_STANDIN_STATE"
 AREA = "docs"
 _NO_STALE = ("forbidden", "not_found", "usage", "unsupported")
 

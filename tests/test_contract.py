@@ -6,13 +6,13 @@ import re
 from pathlib import Path
 
 import pytest
-from agentctl_core.testing import plugins, web
+from orberad.testing import plugins, web
 
-from actl_documents import sources
-from actl_documents.settings import SCHEMA
+from orberad_documents import sources
+from orberad_documents.settings import SCHEMA
 
 ROOT = Path(__file__).resolve().parents[1]
-STANDIN = "actl_documents.testing.standin:STANDIN"
+STANDIN = "orberad_documents.testing.standin:STANDIN"
 
 
 def test_the_manifest_and_the_tree():
@@ -24,7 +24,7 @@ def boot(tmp_path, monkeypatch, config="", *, trees=(ROOT,), standin=True):
     if config:
         (home / "config" / "config.toml").write_text(config)
     if standin:
-        monkeypatch.setenv("ACTL_CONTRIB", STANDIN)
+        monkeypatch.setenv("ORBERAD_CONTRIB", STANDIN)
     return plugins.boot_with(list(trees), home=home)
 
 
@@ -57,10 +57,10 @@ def test_disabled(tmp_path, monkeypatch):
 
 def test_with_the_real_bridge(tmp_path, monkeypatch, bridge_tree, request):
     fake = request.getfixturevalue("fake_bridge")
-    fake.area("docs", "actl_documents.testing.fake_docs")
+    fake.area("docs", "orberad_documents.testing.fake_docs")
     config = '[plugins.documents]\nsource = "bridge"\n' + fake.config_toml()
     booted = boot(tmp_path, monkeypatch, config, trees=(ROOT, bridge_tree), standin=False)
-    from actl_documents.model import Query
+    from orberad_documents.model import Query
 
     found = booted.services.require("documents.archive").list(Query())
     assert len(found["docs"]) == 12
@@ -82,7 +82,7 @@ def test_the_web_refuses_every_file_only_setting(tmp_path, args):
     fixture server and on a real one."""
     assert {k for k, r in SCHEMA["properties"].items() if r.get("x-file-only")} == set(FILE_ONLY)
     home = plugins.home_with(ROOT, tmp_path / "settings")
-    env = {"ACTL_HOME": str(home), "ACTL_CONTRIB": STANDIN}
+    env = {"ORBERAD_HOME": str(home), "ORBERAD_CONTRIB": STANDIN}
     with web.ServerProcess(*args, env=env) as server:
         http = web.pair(server.url, server.pair_link)
 
@@ -101,7 +101,7 @@ def test_the_web_refuses_every_file_only_setting(tmp_path, args):
 def test_the_flag_comes_from_the_config_file_only(tmp_path, monkeypatch):
     import json
 
-    from actl_documents import runtime
+    from orberad_documents import runtime
 
     home = plugins.home_with(ROOT, tmp_path / "boot")
     overlay = {"v": 1, "rev": 1, "items": {"documents": {"agent_tools": True, "source": "bridge"}}}
@@ -114,7 +114,7 @@ def test_the_flag_comes_from_the_config_file_only(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("flag", [True, False])
 def test_the_flag_in_the_file(tmp_path, monkeypatch, flag):
-    from actl_documents import runtime
+    from orberad_documents import runtime
 
     boot(tmp_path, monkeypatch, f"[plugins.documents]\nagent_tools = {str(flag).lower()}\n")
     assert runtime.current().settings.get("agent_tools") is flag

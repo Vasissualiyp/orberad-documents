@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from agentctl_core.kernel.store import ensure_dir
+from orberad.kernel.store import ensure_dir
 
 _SUFFIX = re.compile(r"\.[a-z0-9]{1,8}")
 

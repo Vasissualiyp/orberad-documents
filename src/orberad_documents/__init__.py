@@ -1,4 +1,4 @@
-"""The Documents plugin of agentctl-core."""
+"""The Documents plugin of orberad."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class _Contributor:
     optional = ("command-bridge", "planner")
 
     def register(self, api: Any) -> None:
-        from agentctl_core.kernel.contrib import AssetBundle, CliCommand, Worker
+        from orberad.kernel.contrib import AssetBundle, CliCommand, Worker
 
         from . import mcptool, plannerkind, sentlink, web
         from .node import contribute_node
@@ -37,7 +37,7 @@ class _Contributor:
             CliCommand(
                 name="documents",
                 help="find documents of your archive and give them to agents",
-                target="actl_documents.cli:COMMAND",
+                target="orberad_documents.cli:COMMAND",
                 # an agent reads through the fleet tool, which gives it only what it was given
                 inside_agent="refuse",
             ),

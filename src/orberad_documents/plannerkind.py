@@ -42,7 +42,7 @@ def resolve(archive: Archive, ids: Sequence[str]) -> dict[str, dict]:
 
 def item_kind(archive: Archive) -> Any | None:
     try:
-        from actl_planner.links.kinds import ItemKind
+        from orberad_planner.links.kinds import ItemKind
     except ImportError:
         return None
     return ItemKind(

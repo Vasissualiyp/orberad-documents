@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from actl_documents import sentlink
+from orberad_documents import sentlink
 
 A = "box1/fake-0a1b2c3d4e5f"
 
@@ -49,7 +49,7 @@ def test_a_persons_token_links(rt):
         {"surface": "mcp"},
         {"device": ""},
         {"from": "box1/fake-ffffffffffff"},
-        {"text": "[actl-message from x] read @doc:101"},
+        {"text": "[orberad-message from x] read @doc:101"},
         {"scope": None},
         {"typed": False},
     ],

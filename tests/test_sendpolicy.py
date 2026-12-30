@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from actl_documents import sendpolicy as sp
-from actl_documents.testing import data
 from helpers import ODT, UPLOAD, zip_bytes
+from orberad_documents import sendpolicy as sp
+from orberad_documents.testing import data
 
 MB = 1024 * 1024
 OOXML = "application/vnd.openxmlformats-officedocument."
@@ -39,7 +39,7 @@ def why(folder, path, **kwargs):
         ("doc.odt", ODT),
         ("renamed.txt", "application/pdf"),
         (UPLOAD, "text/plain"),
-        (".actl/outbox/summary.pdf", "application/pdf"),
+        (".orberad/outbox/summary.pdf", "application/pdf"),
     ],
 )
 def test_accepted(agent_folder, name, mime):
@@ -193,8 +193,8 @@ def test_the_absolute_path_of_an_outside_file(agent_folder):
 
 @pytest.mark.parametrize(
     "path",
-    [".git/config", ".ssh/x.pdf", ".actl/other/x.pdf", ".config/a/x.txt", "a/.git/HEAD",
-     ".actl/x.pdf", ".actl/uploads/.git/x.txt", ".env.txt/x.txt"],
+    [".git/config", ".ssh/x.pdf", ".orberad/other/x.pdf", ".config/a/x.txt", "a/.git/HEAD",
+     ".orberad/x.pdf", ".orberad/uploads/.git/x.txt", ".env.txt/x.txt"],
 )  # fmt: skip
 def test_hidden_folders(agent_folder, path):
     found = agent_folder.work / path
@@ -226,7 +226,7 @@ def test_the_git_top_is_a_root(agent_folder):
 def test_cores_upload_folder_in_the_state_dir(agent_folder, monkeypatch):
     # The state dir usually lies in a hidden folder of the home folder.
     home = agent_folder.work.parent / "home"
-    state = home / ".local" / "state" / "actl"
+    state = home / ".local" / "state" / "orberad"
     mine = state / "uploads" / agent_folder.key
     mine.mkdir(parents=True)
     (mine / "a.pdf").write_bytes(data.pdf_bytes())
@@ -248,9 +248,9 @@ def test_an_upload_folder_that_is_a_link_elsewhere(agent_folder):
 
 def test_an_outbox_that_is_a_link_elsewhere(agent_folder, tmp_path):
     work = tmp_path / "other"
-    (work / ".actl").mkdir(parents=True)
-    (work / ".actl" / "outbox").symlink_to(agent_folder.outside, target_is_directory=True)
-    assert why(agent_folder, ".actl/outbox/secret.pdf", cwd=work) == sp.R_OUTSIDE
+    (work / ".orberad").mkdir(parents=True)
+    (work / ".orberad" / "outbox").symlink_to(agent_folder.outside, target_is_directory=True)
+    assert why(agent_folder, ".orberad/outbox/secret.pdf", cwd=work) == sp.R_OUTSIDE
 
 
 def test_without_a_folder_nothing_relative_is_sent(agent_folder):
@@ -278,19 +278,21 @@ def test_a_folder_in_a_hidden_folder_of_home_is_no_root(tmp_path, monkeypatch, a
     assert why(agent_folder, "notes.txt", cwd=ssh) == sp.R_OUTSIDE
 
 
-def test_a_folder_in_a_hidden_actl_folder_of_home_is_no_root(tmp_path, monkeypatch, agent_folder):
-    """Only .actl/uploads and .actl/outbox may lie on the way, as below a root: core's other
+def test_a_folder_in_a_hidden_orberad_folder_of_home_is_no_root(
+    tmp_path, monkeypatch, agent_folder
+):
+    """Only .orberad/uploads and .orberad/outbox may lie on the way, as below a root: core's other
     folders there (handoff packages) are private."""
     home = tmp_path / "home"
-    handoff = home / "demo-project" / ".actl" / "handoff" / "h1"
+    handoff = home / "demo-project" / ".orberad" / "handoff" / "h1"
     handoff.mkdir(parents=True)
     (handoff / "notes.txt").write_bytes(b"plain\n")
-    (home / ".actl").mkdir()
+    (home / ".orberad").mkdir()
     monkeypatch.setenv("HOME", str(home))
     assert sp.allowed_roots(agent_folder.subject(handoff), []) == []
     assert why(agent_folder, "notes.txt", cwd=handoff) == sp.R_OUTSIDE
-    assert sp.allowed_roots(agent_folder.subject(home / ".actl"), []) == []
-    uploads = home / "demo-project" / ".actl" / "uploads" / "b1"
+    assert sp.allowed_roots(agent_folder.subject(home / ".orberad"), []) == []
+    uploads = home / "demo-project" / ".orberad" / "uploads" / "b1"
     uploads.mkdir(parents=True)
     assert sp.allowed_roots(agent_folder.subject(uploads), []) == [str(uploads.resolve())]
 

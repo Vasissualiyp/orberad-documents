@@ -11,10 +11,10 @@ import os
 from collections.abc import Mapping
 from typing import Any
 
-from agentctl_core.hosts import protocol
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.model import ids
-from agentctl_core.model.records import RecordStore
+from orberad.hosts import protocol
+from orberad.kernel.errors import Refused
+from orberad.model import ids
+from orberad.model.records import RecordStore
 
 from . import sendpolicy
 from .settings import MB

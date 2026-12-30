@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as D from '../../src/actl_documents/static/docsdrag.js';
+import * as D from '../../src/orberad_documents/static/docsdrag.js';
 
 test('drag payloads: the two kinds decode, anything foreign or malformed is null', () => {
   assert.deepEqual(D.decodeDrag('doc', { id: '101', label: 'x' }), { t: 'doc', id: '101' });

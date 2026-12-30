@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from agentctl_core.kernel.contrib import SettingsSchema
+from orberad.kernel.contrib import SettingsSchema
 
 MB = 1024 * 1024
 
@@ -112,7 +112,7 @@ class Settings:
         log: logging.Logger | None = None,
     ) -> None:
         self._view, self._files = view, files
-        self._log = log or logging.getLogger("actl.documents")
+        self._log = log or logging.getLogger("orberad.documents")
         self._warned: set[str] = set()
 
     def get(self, key: str) -> Any:

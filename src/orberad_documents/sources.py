@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Protocol
 
-from agentctl_core.kernel.errors import PointError
+from orberad.kernel.errors import PointError
 
 from .model import DocFull, DocPage, DocText, FileInfo, Meta, PostMeta, Query, TaskState
 

@@ -16,34 +16,34 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _checkout() -> Path | None:
-    """The command-bridge checkout ACTL_BRIDGE names, else the one beside this clone."""
-    named = os.environ.get("ACTL_BRIDGE") or ROOT.parent / "actl-command-bridge"
+    """The command-bridge checkout ORBERAD_BRIDGE names, else the one beside this clone."""
+    named = os.environ.get("ORBERAD_BRIDGE") or ROOT.parent / "orberad-command-bridge"
     path = Path(named).expanduser().resolve()
     return path if (path / "src").is_dir() else None
 
 
 BRIDGE = _checkout()
 NO_BRIDGE = (
-    "This test needs the command-bridge plugin: clone actl-command-bridge beside this clone, "
-    "or set ACTL_BRIDGE."
+    "This test needs the command-bridge plugin: clone orberad-command-bridge beside this clone, "
+    "or set ORBERAD_BRIDGE."
 )
 sys.path[:0] = [str(t / "src") for t in (ROOT, BRIDGE) if t]
 
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]
 
-from agentctl_core.kernel.clock import SystemClock  # noqa: E402 - the path is set above
-from agentctl_core.kernel.store import JsonStore  # noqa: E402
+from orberad.kernel.clock import SystemClock  # noqa: E402 - the path is set above
+from orberad.kernel.store import JsonStore  # noqa: E402
 
-from actl_documents.archive import Archive  # noqa: E402
-from actl_documents.bridge import BridgeSource  # noqa: E402
-from actl_documents.links import Links  # noqa: E402
-from actl_documents.stage import Stage, ThumbCache  # noqa: E402
-from actl_documents.testing import data  # noqa: E402
-from actl_documents.testing.standin import StandinClient  # noqa: E402
 from helpers import KEY_HEADER, ODT, UPLOAD, _put, zip_bytes  # noqa: E402
+from orberad_documents.archive import Archive  # noqa: E402
+from orberad_documents.bridge import BridgeSource  # noqa: E402
+from orberad_documents.links import Links  # noqa: E402
+from orberad_documents.stage import Stage, ThumbCache  # noqa: E402
+from orberad_documents.testing import data  # noqa: E402
+from orberad_documents.testing.standin import StandinClient  # noqa: E402
 
 if BRIDGE:
-    from actl_command_bridge.testing.pytest_plugin import fake_bridge  # noqa: F401
+    from orberad_command_bridge.testing.pytest_plugin import fake_bridge  # noqa: F401
 
 
 @pytest.fixture
@@ -55,8 +55,8 @@ def bridge_tree() -> Path:
 
 @pytest.fixture(autouse=True)
 def own_records(monkeypatch):
-    """Core keeps the records context of the first ACTL_HOME it saw; each test has its own."""
-    from agentctl_core.agents import records
+    """Core keeps the records context of the first ORBERAD_HOME it saw; each test has its own."""
+    from orberad.agents import records
 
     monkeypatch.setattr(records, "_current", None)
 
@@ -81,7 +81,7 @@ def bridge_kind(request, standin):
         return Bridge("standin", standin, standin.mode)
     request.getfixturevalue("bridge_tree")
     fake = request.getfixturevalue("fake_bridge")
-    fake.area("docs", "actl_documents.testing.fake_docs")
+    fake.area("docs", "orberad_documents.testing.fake_docs")
     return Bridge("real", fake.client(), fake.mode)
 
 
@@ -121,7 +121,7 @@ class Folder:
     key: str = "fake-0a1b2c3d4e5f"
 
     def subject(self, cwd: Path | str | None = None):
-        from actl_documents.sendpolicy import Subject
+        from orberad_documents.sendpolicy import Subject
 
         return Subject(self.key, str(self.work if cwd is None else cwd), str(self.state))
 
@@ -131,7 +131,7 @@ def api(monkeypatch):
     """The plugin in a web server with the fixture backend; its agents are on box1."""
     from web_server import Api
 
-    monkeypatch.setenv("ACTL_HOST_NAME", "box1")
+    monkeypatch.setenv("ORBERAD_HOST_NAME", "box1")
     found = Api()
     yield found
     found.stop()
@@ -163,8 +163,8 @@ def agent_folder(tmp_path) -> Folder:
         "bomb.odt": zip_bytes({"mimetype": b"A" * (1 << 20)}, compress=zipfile.ZIP_DEFLATED),
         ".ssh/x.pdf": data.pdf_bytes(1),
         UPLOAD: b"text of a document\n",
-        ".actl/outbox/summary.pdf": data.pdf_bytes(1),
-        ".actl/other/x.pdf": data.pdf_bytes(1),
+        ".orberad/outbox/summary.pdf": data.pdf_bytes(1),
+        ".orberad/other/x.pdf": data.pdf_bytes(1),
     }
     for name, body in files.items():
         _put(work / name, body)

@@ -8,7 +8,7 @@ import ui
 from playwright.sync_api import expect
 from support import AGENT
 
-from actl_documents import sendpolicy
+from orberad_documents import sendpolicy
 
 
 def uploads(server) -> int:
@@ -43,7 +43,7 @@ def test_send_from_chat_tab(server, size, theme):
 
 def test_send_an_outbox_file_and_a_duplicate_warning(server, desktop):
     ui.chat_tab(desktop, server, AGENT)
-    row = desktop.locator('[data-testid="dtab-file"][data-path=".actl/outbox/report.md"]')
+    row = desktop.locator('[data-testid="dtab-file"][data-path=".orberad/outbox/report.md"]')
     row.get_by_test_id("dtab-send").click()
     sheet = desktop.get_by_test_id("dsend-sheet")
     sheet.get_by_test_id("dsend-title").fill("")

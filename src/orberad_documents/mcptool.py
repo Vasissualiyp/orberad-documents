@@ -7,7 +7,7 @@ import time
 from collections import deque
 from typing import Any
 
-from agentctl_core.kernel.contrib import McpTool, RefResolver
+from orberad.kernel.contrib import McpTool, RefResolver
 
 from . import agentview
 

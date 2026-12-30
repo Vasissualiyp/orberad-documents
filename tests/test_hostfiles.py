@@ -6,15 +6,15 @@ import hashlib
 from dataclasses import dataclass
 
 import pytest
-from agentctl_core.kernel.errors import Refused
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.model.types import Actor
+from orberad.kernel.errors import Refused
+from orberad.kernel.paths import Paths
+from orberad.model.types import Actor
 
-from actl_documents import hostfiles, nodeop, sendpolicy
-from actl_documents.hostfiles import AgentFiles, refuse_card
-from actl_documents.model import DocError
-from actl_documents.settings import Settings
 from helpers import record
+from orberad_documents import hostfiles, nodeop, sendpolicy
+from orberad_documents.hostfiles import AgentFiles, refuse_card
+from orberad_documents.model import DocError
+from orberad_documents.settings import Settings
 
 KEY = "fake-0a1b2c3d4e5f"
 WEB = Actor("web", human=True)

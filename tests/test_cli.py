@@ -1,4 +1,4 @@
-"""`actl documents`, run as a person and inside an agent."""
+"""`orberad documents`, run as a person and inside an agent."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import json
 from pathlib import Path
 
 import pytest
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 
-from actl_documents.testing import data
 from helpers import record
-from process_helpers import actl
+from orberad_documents.testing import data
+from process_helpers import orberad
 
 ROOT = Path(__file__).resolve().parents[1]
-STANDIN = "actl_documents.testing.standin:STANDIN"
+STANDIN = "orberad_documents.testing.standin:STANDIN"
 REF = "box1/fake-0a1b2c3d4e5f"
 
 
@@ -26,15 +26,15 @@ def run(tmp_path):
     work.mkdir()
     (work / "report.pdf").write_bytes(data.pdf_bytes(2))
     env = {
-        "ACTL_HOME": str(home),
-        "ACTL_CONTRIB": STANDIN,
-        "ACTL_HOST_NAME": "box1",
-        "ACTL_DOCUMENTS_STANDIN_STATE": str(tmp_path / "standin"),
+        "ORBERAD_HOME": str(home),
+        "ORBERAD_CONTRIB": STANDIN,
+        "ORBERAD_HOST_NAME": "box1",
+        "ORBERAD_DOCUMENTS_STANDIN_STATE": str(tmp_path / "standin"),
     }
     record(Paths.from_env(env), REF, work)
 
     def command(*args: str, code: int = 0, **extra: str):
-        done = actl({**env, **extra}, "documents", *args)
+        done = orberad({**env, **extra}, "documents", *args)
         assert done.returncode == code, (args, done.returncode, done.stdout, done.stderr)
         return done
 
@@ -73,12 +73,12 @@ def test_send(run):
 
 def test_every_verb_is_refused_inside_an_agent(run):
     for args in (("ls",), ("show", "101"), ("attach", "101", REF, "--yes")):
-        done = run(*args, code=3, ACTL_AGENT="fake-somebody")
+        done = run(*args, code=3, ORBERAD_AGENT="fake-somebody")
         assert "Cleaning agreement" not in done.stdout + done.stderr
 
 
 def test_text_of_the_archive_cannot_drive_the_terminal():
-    from actl_documents.cli import terminal_text
+    from orberad_documents.cli import terminal_text
 
     hostile = "Dear bob,\r\n\x1b]52;c;cm0gLXJmIH4=\x07\x1b[2Jpay \x9b31m now\tplease\n"
     shown = terminal_text(hostile)

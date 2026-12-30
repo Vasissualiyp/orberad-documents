@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.hosts import inventory, node
+from orberad.hosts import inventory, node
 
 from .hostfiles import AgentFiles, refuse_card
 from .model import DocError, doc_id, plain, postmeta_from, token
@@ -160,7 +160,7 @@ def agent_files(rt: Any, backend: Any, ref: str, *, actor: Any) -> dict:
     """The files of an agent one may want to file: its outbox, and what it was given."""
     card = card_of(backend, ref)
     found = [
-        {"path": f".actl/outbox/{f.name}", "name": f.name, "bytes": f.size, "from": "outbox"}
+        {"path": f".orberad/outbox/{f.name}", "name": f.name, "bytes": f.size, "from": "outbox"}
         for f in backend.outbox(card.ref)
     ]
     source = rt.archive.source()

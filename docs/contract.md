@@ -3,7 +3,7 @@
 The source `bridge` reaches an archive through the plugin `command-bridge`: your program ("your
 assistant") answers the verbs below. The process contract (one request object on stdin, one envelope
 on stdout, exit codes, how bytes travel) is that of command-bridge's own `docs/contract.md`; this
-page only says what the area `docs` takes and answers. `src/actl_documents/testing/fake_docs.py` is
+page only says what the area `docs` takes and answers. `src/orberad_documents/testing/fake_docs.py` is
 a complete example over made-up data.
 
 ## Verbs

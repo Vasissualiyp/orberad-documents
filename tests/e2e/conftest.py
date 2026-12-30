@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from agentctl_core.testing import browser
+from orberad.testing import browser
 
 pytest.importorskip("playwright.sync_api")
 
@@ -33,7 +33,7 @@ def one_browser():
 
 @pytest.fixture
 def server(tmp_path, monkeypatch):
-    monkeypatch.setenv("ACTL_HOME", str(tmp_path / "server"))
+    monkeypatch.setenv("ORBERAD_HOME", str(tmp_path / "server"))
     running, work, home = serve(tmp_path, SOURCE)
     with running:
         yield Server(running, work, home)
@@ -42,7 +42,7 @@ def server(tmp_path, monkeypatch):
 @pytest.fixture
 def bare_server(tmp_path, monkeypatch):
     """No document source is set."""
-    monkeypatch.setenv("ACTL_HOME", str(tmp_path / "server"))
+    monkeypatch.setenv("ORBERAD_HOME", str(tmp_path / "server"))
     running, work, home = serve(tmp_path, "")
     with running:
         yield Server(running, work, home)

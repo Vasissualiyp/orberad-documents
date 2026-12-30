@@ -7,7 +7,7 @@ import stat
 
 import pytest
 
-from actl_documents.stage import Stage, ThumbCache
+from orberad_documents.stage import Stage, ThumbCache
 
 
 def mode(path):

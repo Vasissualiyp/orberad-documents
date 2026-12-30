@@ -12,7 +12,7 @@ import time
 from collections import deque
 from typing import Any
 
-from agentctl_core.kernel.errors import ActlError
+from orberad.kernel.errors import OrberadError
 
 from .model import DocError, doc_id
 
@@ -45,7 +45,7 @@ def _from_a_person(data: dict) -> bool:
         data.get("surface") == "web"
         and bool(data.get("device"))
         and not data.get("from")
-        and not text.startswith("[actl-message")
+        and not text.startswith("[orberad-message")
     )
 
 
@@ -74,7 +74,7 @@ def link_message(rt: Any, typed: Typed, event: Any) -> None:
             if rt.links.has(event.scope, source.id, doc_id(ident)):
                 continue
             rev = rt.links.add(event.scope, source.id, ident, by="message")
-        except (DocError, ActlError, OSError) as error:
+        except (DocError, OrberadError, OSError) as error:
             rt.log.warning("could not link a document: %s", type(error).__name__)
             continue
         rt.links_changed(rev, event.scope)

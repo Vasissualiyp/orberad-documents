@@ -84,7 +84,7 @@ function form(ctx, doc, ref, via, close) {
   return [
     h('p', {
       'data-testid': 'attach-what',
-      text: `#${doc.id} ${doc.title} goes into the folder of ${ctx.agentName(ref)} (.actl/uploads/) ${forced ? 'as the file' : 'as text'}.`,
+      text: `#${doc.id} ${doc.title} goes into the folder of ${ctx.agentName(ref)} (.orberad/uploads/) ${forced ? 'as the file' : 'as text'}.`,
     }),
     canFile &&
       h(

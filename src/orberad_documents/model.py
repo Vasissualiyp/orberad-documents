@@ -1,6 +1,6 @@
 """The data of the plugin: documents, queries, errors and the parsers that build them.
 
-The JSON form of every dataclass is `agentctl_core.model.codec.to_dict`; the parsers accept that
+The JSON form of every dataclass is `orberad.model.codec.to_dict`; the parsers accept that
 form back from a source. They are tolerant about optional keys and strict about ids.
 """
 
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from agentctl_core.kernel.text import safe_name
+from orberad.kernel.text import safe_name
 
 ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 TOKEN_RE = re.compile(r"(?<![\w@])@docs?:([A-Za-z0-9_.-]{1,64})")

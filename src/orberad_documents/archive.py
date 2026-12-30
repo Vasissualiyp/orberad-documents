@@ -9,8 +9,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from agentctl_core.kernel.text import safe_name
-from agentctl_core.model.codec import to_dict
+from orberad.kernel.text import safe_name
+from orberad.model.codec import to_dict
 
 from .links import Links
 from .model import DocError, DocFull, Meta, PostMeta, Query, TaskState, doc_id, plain
