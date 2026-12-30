@@ -32,9 +32,13 @@ AREA = "docs"
 TTL = {"docs.list": 60, "docs.show": 300, "docs.text": 300, "docs.meta": 600}
 THUMB_MAX = 512 * 1024
 TEXT_MAX_CHARS = 2_000_000
-CONTEXT = "documents"  # names the caller in the bridge's audit line; only `call` takes it
+CONTEXT = "documents"  # names the caller in the bridge's audit line
 
 NOT_OFFERED = "your assistant does not offer documents"
+OUTDATED = (
+    "the command-bridge plugin is too old: version 0.2 or newer is needed "
+    "(orberad plugin update command-bridge)"
+)
 _UNREACHABLE = "your archive cannot be reached right now"
 _MALFORMED = "the archive sent a malformed answer"
 _BASE_CAPS = ("list", "show", "text", "meta")
@@ -86,13 +90,19 @@ class BridgeSource:
     id = "bridge"
     label = "Your assistant"
 
-    def __init__(self, client_getter: Callable[[], Any]) -> None:
-        self._getter = client_getter
+    def __init__(
+        self, client_getter: Callable[[], Any], outdated: Callable[[], bool] = lambda: False
+    ) -> None:
+        self._getter, self._outdated = client_getter, outdated
+
+    def why(self) -> str:
+        """The sentence for a person when the source is not available."""
+        return OUTDATED if self._outdated() else NOT_OFFERED
 
     def _client(self) -> Any:
         client = self._getter()
         if client is None:
-            raise DocError("not_configured", NOT_OFFERED)
+            raise DocError("not_configured", self.why())
         return client
 
     def _call(self, verb: str, params: dict, **kwargs: Any) -> Mapping[str, Any]:
@@ -105,7 +115,9 @@ class BridgeSource:
     def _fetch(self, verb: str, params: dict, out: Path, max_bytes: int) -> FileInfo:
         client = self._client()
         try:
-            envelope = _object(client.fetch(verb, params, out=out, max_bytes=max_bytes))
+            envelope = _object(
+                client.fetch(verb, params, out=out, max_bytes=max_bytes, context_source=CONTEXT)
+            )
         except client.Error as error:
             raise map_error(error) from None
         size = envelope.get("bytes")
@@ -182,7 +194,9 @@ class BridgeSource:
     def upload(self, path: Path, meta: PostMeta) -> str:
         client = self._client()
         try:
-            answer = _object(client.push("docs.upload", to_dict(meta), path))
+            answer = _object(
+                client.push("docs.upload", to_dict(meta), path, context_source=CONTEXT)
+            )
         except client.Error as error:
             raise _upload_error(error) from None
         task = _object(answer.get("task"))

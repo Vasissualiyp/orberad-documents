@@ -10,6 +10,7 @@ import pytest
 from orberad.agents import records
 from orberad.testing import plugins, web
 
+from helpers import hostile_area
 from orberad_documents import agentview, sendpolicy
 from orberad_documents.testing import data
 from process_helpers import Mcp, orberad, wait_for
@@ -23,7 +24,9 @@ def server(bridge_tree, real_tmux_bin, request, tmp_path, monkeypatch):
     fake = request.getfixturevalue("fake_bridge")  # there only with the bridge
     fake.area("docs", "orberad_documents.testing.fake_docs")
     home = plugins.home_with([ROOT, bridge_tree], tmp_path / "orberad-server")
-    (home / "config" / "config.toml").write_text('[plugins.documents]\nsource = "bridge"\n')
+    more = getattr(request, "param", "")  # further settings of the plugin
+    config = f'[plugins.documents]\nsource = "bridge"\n{more}\n'
+    (home / "config" / "config.toml").write_text(config)
     fake.write_config(home)
     env = {"ORBERAD_HOME": str(home)}
     monkeypatch.setenv("ORBERAD_HOME", str(home))
@@ -89,6 +92,15 @@ def test_documents_on_a_real_server(server, tmp_path):
     assert [e["id"] for e in links["agents"][mine]] == ["101"]
     wait_for(lambda: badge(mine) == 1)
     assert badge(other) == 0
+
+    # the file as it was filed: the real bridge passes on that the program offers it
+    given = post(f"{BASE}docs/101/attach", {"agent": mine, "original": True, "confirm": True})
+    assert (work / given["files"][-1]["rel"]).read_bytes() == data.pdf_bytes(3)
+    fetched = [c for c in server.fake.calls() if c["verb"] == "docs.file"]
+    assert fetched[-1]["request"]["params"] == {"id": "101", "original": True}
+    log = server.home / "state" / "plugins" / "command-bridge" / "audit.jsonl"
+    lines = [json.loads(line) for line in log.read_text().splitlines()]
+    assert {x["caller"] for x in lines if x["verb"] == "docs.file"} == {"documents"}
 
     # the fleet tool: that agent reads it, another one gets the constant refusal
     withheld = {"error": agentview.WITHHELD, "note": agentview.DATA_NOTE}
@@ -165,3 +177,45 @@ def test_documents_on_a_real_server(server, tmp_path):
 
 def _ended(task: dict) -> dict | None:
     return task if task["status"] in ("success", "failure") else None
+
+
+@pytest.mark.parametrize("server", ["attach_max_mb = 1"], indirect=True)
+def test_a_hostile_original_and_who_may_ask_for_one(server, tmp_path, monkeypatch):
+    answers = hostile_area(server.fake, tmp_path, monkeypatch)
+    work = tmp_path / "work"
+    work.mkdir()
+    ref = _start(server, work)
+    path = f"{BASE}docs/101/attach"
+    body = {"via": "click", "agent": ref, "original": True, "confirm": True}
+
+    def ask(case: dict, http=server.http, headers=None, at=path, **more):
+        answers(case)
+        return http.post(at, {**body, **more}, headers)
+
+    def files() -> set[str]:
+        return {str(p.relative_to(work)) for p in work.rglob("*") if p.is_file()}
+
+    # core allows ten of these in a short time; more names and sizes are in test_archive.py
+    done = ask({"name": "../../../.ssh/authorized_keys"})
+    assert done.status == 200, done.body
+    rel = done.json()["files"][-1]["rel"]
+    assert rel.startswith(".orberad/uploads/") and rel.endswith("/document-101.pdf")
+    before = files()
+    assert all(name.startswith(".orberad/") for name in before)
+    assert ask({"size": 1024 * 1024 + 1}).status == 413
+
+    # a viewer, a page of another origin, a request without a click, strange ids and flags
+    link = server.http.post("/api/pair", {"via": "click", "viewer": True}).json()["link"]
+    assert ask({}, http=web.pair(server.url, link)).status == 403
+    assert ask({}, headers={"origin": "https://example.com"}).status == 403
+    assert ask({}, via="").status == 403
+    assert ask({}, original="yes").status == 400
+    assert ask({}, context_source="forged").status == 400
+    for ident in ("101%2F..%2F102", "101%0a", "1" * 65, "999"):
+        assert ask({}, at=f"{BASE}docs/{ident}/attach").status in (400, 404), ident
+    assert files() == before
+    stage = server.home / "cache" / "plugins" / "documents" / "stage"
+    assert not list(stage.iterdir())
+    log = server.home / "state" / "plugins" / "command-bridge" / "audit.jsonl"
+    callers = {json.loads(x)["caller"] for x in log.read_text().splitlines() if "docs." in x}
+    assert callers == {"documents"}

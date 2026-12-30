@@ -48,7 +48,7 @@ class Runtime:
             thumbs=self.thumbs,
         )
         sources.define(api.points)
-        api.points.contribute(sources.POINT, BridgeSource(self._bridge))
+        api.points.contribute(sources.POINT, BridgeSource(self._bridge, self._bridge_outdated))
         api.on_ready(self._ready)
         _current = self
 
@@ -64,7 +64,11 @@ class Runtime:
         return None if self.booted is None else self.booted.services.get(name, spec)
 
     def _bridge(self) -> Any | None:
-        return self.service("command-bridge.client", ">=1,<2")
+        # 1.1: a verb's own switches (`original`), `context_source` of `fetch` and `push`
+        return self.service("command-bridge.client", ">=1.1,<2")
+
+    def _bridge_outdated(self) -> bool:
+        return self.service("command-bridge.client", "<1.1") is not None
 
     def backend(self) -> Any | None:
         return self.service("core.backend", ">=1,<2")

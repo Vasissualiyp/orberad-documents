@@ -7,7 +7,9 @@ from orberad.kernel.errors import Refused
 
 from helpers import record
 from orberad_documents import web
+from orberad_documents.bridge import OUTDATED
 from orberad_documents.testing import data
+from orberad_documents.testing.standin import StandinBridge, StandinClient
 from web_server import BASE, REFS, Api
 
 TARGET = REFS["unseen"]
@@ -29,6 +31,25 @@ def test_status_and_reading(api):
     assert api.get("docs?limit=0", 400)["code"] == "bad_request"
     assert api.get("docs/101/text?limit=x", 400)["code"] == "bad_request"
     assert api.get("tasks/nothing", 404)["code"] == "not_found"
+
+
+class OldBridge(StandinBridge):
+    """The bridge before it passed on a verb's own switches."""
+
+    def register(self, api):
+        api.services.provide("command-bridge.client", StandinClient(), version="1.0")
+
+
+def test_an_older_bridge_is_named_as_the_reason():
+    api = Api(bridge=OldBridge())
+    try:
+        for path in ("status", "docs", "docs/101"):
+            found = api.get(path)
+            assert found["source"] is None and found["why"] == OUTDATED, path
+        body = {"agent": TARGET, "confirm": True}
+        assert api.post("docs/101/attach", body, 409)["error"] == OUTDATED
+    finally:
+        api.stop()
 
 
 def test_the_thumbnail(api):

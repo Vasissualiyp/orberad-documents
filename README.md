@@ -22,7 +22,7 @@ agents, and file what agents made.
 
 - Orberad 1.13 or newer (below 2).
 - A document archive. The built-in source needs the plugin
-  [command-bridge](https://github.com/Vasissualiyp/orberad-command-bridge) and a program of yours (your assistant) that
+  [command-bridge](https://github.com/Vasissualiyp/orberad-command-bridge) 0.2 or newer and a program of yours (your assistant) that
   offers the area `docs`, described in [docs/contract.md](docs/contract.md). The program connects whatever you use, for
   example Paperless. Another plugin can add a source of its own ([docs/sources.md](docs/sources.md)).
 - Optional: the plugin [planner](https://github.com/Vasissualiyp/orberad-planner), for the "Docs" tab and documents pinned
@@ -39,6 +39,9 @@ Without a source the page says so and nothing runs.
    orberad plugin add https://github.com/Vasissualiyp/orberad-command-bridge
    orberad plugin add https://github.com/Vasissualiyp/orberad-documents
    ```
+
+   A bridge installed before must be 0.2 or newer (`orberad plugin update command-bridge`); with an older one the page
+   says so and shows no documents.
 
 3. Name your program and the source in `~/.config/orberad/config.toml`
    ([how the bridge runs it](https://github.com/Vasissualiyp/orberad-command-bridge#configuration)):

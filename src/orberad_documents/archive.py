@@ -12,6 +12,7 @@ from typing import Any
 from orberad.kernel.text import safe_name
 from orberad.model.codec import to_dict
 
+from .bridge import BridgeSource
 from .links import Links
 from .model import DocError, DocFull, Meta, PostMeta, Query, TaskState, doc_id, plain
 from .sources import DocumentSource
@@ -119,8 +120,8 @@ class Archive:
             return _NO_SOURCE
         if found is None:
             return f"the document source '{wanted}' is not installed"
-        if wanted == "bridge":
-            return "your assistant does not offer documents"
+        if isinstance(found, BridgeSource):
+            return found.why()
         return f"the document source '{wanted}' is not available"
 
     def status(self) -> dict:

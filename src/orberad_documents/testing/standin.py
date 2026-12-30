@@ -1,4 +1,4 @@
-"""An in-process stand-in for the service `command-bridge.client` 1.0, over `fake_docs`.
+"""An in-process stand-in for the service `command-bridge.client` 1.1, over `fake_docs`.
 
 For use until the bridge plugin ships its testing helpers. Freshness is not emulated: every call
 reaches the fake, and a failed call with a `ttl` serves the last good answer as stale.
@@ -156,7 +156,7 @@ class StandinBridge:
     optional: tuple[str, ...] = ()
 
     def register(self, api: Any) -> None:
-        api.services.provide("command-bridge.client", StandinClient(), version="1.0")
+        api.services.provide("command-bridge.client", StandinClient(), version="1.1")
 
 
 STANDIN = StandinBridge()

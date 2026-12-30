@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -20,10 +21,7 @@ def source(bridge_kind):
 def test_it_is_a_valid_source(source, bridge_kind):
     sources.validate(source, "documents")
     assert source.available()
-    # command-bridge 1.0 drops keys of `describe` it does not know, so `original: true` of
-    # docs.file does not reach a consumer yet
-    missing = {"original"} if bridge_kind.name == "real" else set()
-    assert source.capabilities() == sources.CAPS - missing
+    assert source.capabilities() == sources.CAPS
 
 
 def test_every_verb(source, tmp_path):
@@ -98,6 +96,33 @@ def test_a_stale_answer_is_passed_on(standin):
     assert source.list(model.Query()).stale is None
     standin.mode("docs.list", "fail:upstream")
     assert source.list(model.Query()).stale["error"] == "upstream"
+
+
+def test_the_original_is_downloaded(source, bridge_kind, tmp_path):
+    original, archived = tmp_path / "original", tmp_path / "archived"
+    got = source.file("101", original, original=True, max_bytes=10**7)
+    assert got.name == data.DOCS[0]["original_name"] and original.read_bytes() == data.pdf_bytes(3)
+    assert source.file("101", archived, original=False, max_bytes=10**7).name == "101-archived.pdf"
+
+
+def test_a_download_names_the_plugin_in_the_bridges_log(bridge_tree, fake_bridge, tmp_path):
+    fake_bridge.area("docs", "orberad_documents.testing.fake_docs")
+    client = fake_bridge.client()
+    BridgeSource(lambda: client).file("101", tmp_path / "f", original=True, max_bytes=10**7)
+    lines = (fake_bridge.root / "audit.jsonl").read_text().splitlines()
+    [line] = [x for x in map(json.loads, lines) if x["verb"] == "docs.file"]
+    assert line["caller"] == "documents"
+
+
+def test_an_upload_names_the_plugin_in_the_bridges_log(bridge_tree, fake_bridge, tmp_path):
+    fake_bridge.area("docs", "orberad_documents.testing.fake_docs")
+    client = fake_bridge.client()
+    (tmp_path / "f.pdf").write_bytes(data.pdf_bytes(1))
+    meta = model.PostMeta(title="Report", name="f.pdf", mime="application/pdf")
+    BridgeSource(lambda: client).upload(tmp_path / "f.pdf", meta)
+    lines = (fake_bridge.root / "audit.jsonl").read_text().splitlines()
+    [line] = [x for x in map(json.loads, lines) if x["verb"] == "docs.upload"]
+    assert line["caller"] == "documents"
 
 
 def test_capabilities_follow_describe(standin):

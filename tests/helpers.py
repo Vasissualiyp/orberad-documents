@@ -4,6 +4,7 @@ tests/e2e has its own)."""
 from __future__ import annotations
 
 import io
+import json
 import zipfile
 from pathlib import Path
 
@@ -41,3 +42,32 @@ def record(paths, ref: str, cwd: Path | str) -> None:
 # a made-up key header, composed so that the repository holds no text that looks like a key
 KEY_HEADER = b" ".join([b"-----BEGIN", b"OPENSSH", b"PRIVATE", b"KEY-----"])
 UPLOAD = ".orberad/uploads/20300101-120000-abcdef/document-101.txt"
+
+HOSTILE = """
+import json
+from pathlib import Path
+
+from orberad_documents.testing import fake_docs
+
+VERBS = fake_docs.VERBS
+
+
+def handle(verb, request, upload):
+    answer = fake_docs.handle(verb, request, upload)
+    if verb != "file":
+        return answer
+    case = json.loads(Path(__file__).with_name("case.json").read_text())
+    body = b"x" * case.pop("size", 10)
+    return {**answer[0], **case}, body
+"""
+
+
+def hostile_area(fake, tmp_path: Path, monkeypatch):
+    """The area `docs` with files as a hostile program sends them. The function it returns sets
+    the next answer: fields of the envelope, and `size`, the bytes that really follow."""
+    area = tmp_path / "area"
+    area.mkdir()
+    (area / "hostile_docs.py").write_text(HOSTILE)
+    monkeypatch.syspath_prepend(str(area))
+    fake.area("docs", "hostile_docs")
+    return lambda case: (area / "case.json").write_text(json.dumps(case))

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from helpers import hostile_area
 from orberad_documents import archive as module
+from orberad_documents.bridge import BridgeSource
 from orberad_documents.model import DocError, Query
 from orberad_documents.testing import data
 
@@ -210,3 +212,61 @@ def test_the_end_of_a_text_the_source_cut_is_left_out_when_cleaning(world, monke
     monkeypatch.setattr(module, "TEXT_MAX", 10_000)
     got = world.archive.text_page("108", 0, 100_000, clean=lambda text: text)
     assert got["truncated"] and got["total"] == 10_000 - module.CUT_TAIL
+
+
+@pytest.fixture
+def hostile(world, bridge_tree, fake_bridge, tmp_path, monkeypatch):
+    """The original of document 101, over the real bridge, as the program answers with `case`."""
+    answers = hostile_area(fake_bridge, tmp_path, monkeypatch)
+    client = fake_bridge.client()
+    source = BridgeSource(lambda: client)
+    monkeypatch.setattr(world.archive, "_sources", lambda: [source])
+
+    def original(case, max_bytes=MB):
+        answers(case)
+        staged, _ = world.archive.stage_for_attach(
+            "101", with_file=False, original=True, max_bytes=max_bytes
+        )
+        return staged[-1]
+
+    return original
+
+
+@pytest.mark.parametrize(
+    ("name", "extension"),
+    [
+        ("../../../.ssh/authorized_keys", ".pdf"),  # by the mime type
+        ("/etc/cron.d/x.pdf", ".pdf"),
+        ("x.pdf\n.sh", ".pdf"),
+        ("a.docx", ".docx"),
+        ("b.\u202efdp.exe", ".pdf"),
+        ("n" * 5000 + ".zip", ".zip"),
+        (["x"], ".pdf"),
+        (None, ".pdf"),
+    ],
+)
+def test_the_programs_name_never_names_the_file(world, hostile, name, extension):
+    got = hostile({"name": name})
+    assert got.name == f"document-101{extension}" and got.path.parent == world.stage.root
+    assert got.path.read_bytes() == b"x" * 10 and got.path.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.parametrize(
+    ("case", "why"),
+    [
+        ({"size": MB + 1}, "too_large"),
+        ({"size": 10, "bytes": 100 * MB}, "too_large"),
+        ({"size": 2 * MB, "bytes": 10}, "unavailable"),
+        ({"size": 10, "bytes": 11}, "unavailable"),
+        ({"bytes": -1}, "unavailable"),
+        ({"bytes": "10"}, "unavailable"),
+        ({"sha256": "0" * 64}, "unavailable"),
+    ],
+)
+def test_a_file_that_is_not_as_announced_leaves_nothing(world, hostile, case, why):
+    assert kind(lambda: hostile(case)).kind == why
+    assert list(world.stage.root.iterdir()) == []
+
+
+def test_a_file_of_exactly_the_limit_is_taken(hostile):
+    assert hostile({"size": MB}).bytes == MB

@@ -18,11 +18,11 @@ REFS = agent_refs()
 class Api:
     """The server and its owner session; `get` and `post` check the status and give the JSON."""
 
-    def __init__(self, documents: dict | None = None) -> None:
+    def __init__(self, documents: dict | None = None, bridge: Any = None) -> None:
         settings = {"source": "bridge"} if documents is None else documents
         self.backend = FixtureBackend(seed=0)
         self.server = InProcessServer(
-            [StandinBridge(), contributor],
+            [bridge or StandinBridge(), contributor],
             backend=self.backend,
             settings={"plugins": {"documents": settings}},
         )
